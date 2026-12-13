@@ -18,7 +18,7 @@ jobs:
 
       - name: Unpack latest ZIP
         run: |
-          ZIP_FILE=$(ls -1 *v3*.zip *v2*.zip *.zip 2>/dev/null | head -n 1)
+          ZIP_FILE=$(ls -1 *v4*.zip *v3*.zip *v2*.zip *.zip 2>/dev/null | head -n 1)
           if [ -n "$ZIP_FILE" ]; then
             echo "Unpacking $ZIP_FILE"
             unzip -o "$ZIP_FILE"
@@ -47,6 +47,11 @@ jobs:
           sed -i 's/loom_version=.*/loom_version=1.19.3/g' gradle.properties || true
           sed -i 's/0\.141\.4+1\.21\.11/0.141.7+1.21.11/g' gradle.properties || true
           sed -i 's/gradle-[0-9.]*-bin\.zip/gradle-9.9.3-bin.zip/g' gradle/wrapper/gradle-wrapper.properties || true
+          VMM="src/main/java/com/aivoicechanger/model/VoiceModelManager.java"
+          if [ -f "$VMM" ]; then
+            sed -i 's/\[\^a-z0-9_\\-\]/[^a-z0-9_-]/g' "$VMM" || true
+            sed -i 's/\\s+/\\\\s+/g' "$VMM" || true
+          fi
           gradle test build --no-daemon
 
       - name: Upload compiled Mod JAR artifact
